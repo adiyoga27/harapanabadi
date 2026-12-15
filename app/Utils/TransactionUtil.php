@@ -2836,6 +2836,8 @@ class TransactionUtil extends Util
                     )->get();
 
             $purchase_sell_map = [];
+            //Must be reset per line, otherwise earlier lines' mappings are inserted again
+            $purchase_adjustment_map = [];
 
             //Iterate over the rows, assign the purchase line to sell lines.
             $qty_selling = $line->quantity;
@@ -2994,7 +2996,8 @@ class TransactionUtil extends Util
                             ->get()
                             ->toArray();
 
-                $sell_purchases = $sell_purchases + $deleted_sell_purchases;
+                //array_merge, not +: union on numeric keys silently drops the deleted lines' mappings
+                $sell_purchases = array_merge($sell_purchases, $deleted_sell_purchases);
             }
 
             //TODO: Optimize the query to take our of loop.
